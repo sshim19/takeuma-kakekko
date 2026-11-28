@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+    <title>竹馬かけっこ</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%276%27%20fill%3D%27%23bfe6f7%27%2F%3E%3Crect%20x%3D%2710%27%20y%3D%273%27%20width%3D%273%27%20height%3D%2726%27%20rx%3D%271.2%27%20fill%3D%27%238b5a2b%27%2F%3E%3Crect%20x%3D%2719%27%20y%3D%273%27%20width%3D%273%27%20height%3D%2726%27%20rx%3D%271.2%27%20fill%3D%27%238b5a2b%27%2F%3E%3Crect%20x%3D%278%27%20y%3D%2718%27%20width%3D%278%27%20height%3D%274%27%20fill%3D%27%23d7a15a%27%2F%3E%3Crect%20x%3D%2717%27%20y%3D%2713%27%20width%3D%278%27%20height%3D%274%27%20fill%3D%27%23d7a15a%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%277%27%20r%3D%275%27%20fill%3D%27%23e03a3a%27%2F%3E%3C%2Fsvg%3E">
+    <link rel="stylesheet" href="./ui/styles.css">
+  </head>
+  <body>
+    <div class="app" id="app">
+      <div class="stage" id="stage">
+        <div class="view" id="view">
+          <canvas id="game" width="844" height="390" data-aria="aria.canvas" role="img"></canvas>
+
+          <div class="ui" id="ui">
+            <div class="play-ui" id="play-ui" hidden>
+              <button type="button" class="chip quit" id="btn-quit" data-s="hud.quit"></button>
+              <button type="button" class="chip" id="btn-cue" data-s="hud.cue" aria-pressed="true"></button>
+              <button type="button" class="chip icon" id="btn-mute" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M4.2 9.15h3.1L12 5.4v13.2l-4.7-3.75H4.2V9.15z"/>
+                  <g class="icon-waves">
+                    <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M14.35 8.55a4.7 4.7 0 0 1 0 6.9"/>
+                    <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M16.85 6.35a7.7 7.7 0 0 1 0 11.3"/>
+                  </g>
+                  <path class="icon-slash" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" d="M15.05 8.15l6.35 7.7"/>
+                </svg>
+              </button>
+            </div>
+
+            <section class="panel panel-title" id="screen-title">
+              <h1 tabindex="-1" data-s="title.heading"></h1>
+              <div class="cols">
+                <div class="col-main">
+                  <p class="lead" data-s="title.lead"></p>
+                  <p class="note" data-s="title.note"></p>
+                  <div class="btn-row">
+                    <button type="button" class="action primary" id="btn-run" data-s="title.run"></button>
+                    <button type="button" class="action" id="btn-practice" data-s="title.practice"></button>
+                    <button type="button" class="action ghost" id="btn-how" data-s="title.how"></button>
+                  </div>
+                </div>
+                <div class="col-map">
+                  <p class="map-h" data-s="title.mapHeading"></p>
+                  <canvas id="map" width="240" height="64" aria-hidden="true"></canvas>
+                  <p class="map-range" id="map-range"></p>
+                  <p class="map-best" id="title-best"></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel panel-how" id="screen-how" hidden>
+              <h1 tabindex="-1" data-s="how.heading"></h1>
+              <div class="how-body">
+                <canvas id="how-canvas" width="330" height="200" aria-hidden="true"></canvas>
+                <div class="how-side">
+                  <p class="how-text" id="how-text"></p>
+                  <div class="dots" id="how-dots" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="action ghost" id="how-prev" data-s="how.prev"></button>
+                <button type="button" class="action" id="how-next" data-s="how.next"></button>
+                <button type="button" class="action primary" id="how-start" data-s="how.start"></button>
+                <button type="button" class="action ghost" id="how-close" data-s="how.close"></button>
+              </div>
+            </section>
+
+            <section class="panel panel-small" id="screen-practice" hidden>
+              <h1 tabindex="-1" data-s="practice.heading"></h1>
+              <p class="lead" data-s="practice.body"></p>
+              <div class="btn-row">
+                <button type="button" class="action primary" id="practice-go" data-s="practice.go"></button>
+                <button type="button" class="action ghost" id="practice-back" data-s="result.toTitle"></button>
+              </div>
+            </section>
+
+            <section class="panel panel-result" id="screen-result" hidden>
+              <h1 tabindex="-1" id="result-heading"></h1>
+              <div class="res-cols">
+                <div class="res-main">
+                  <p class="res-time" id="result-time"></p>
+                  <p class="res-grade" id="result-grade"></p>
+                  <p class="banner" id="result-newbest" data-s="result.newBest" hidden></p>
+                </div>
+                <div class="res-side">
+                  <p class="res-line" id="result-falls"></p>
+                  <p class="res-line" id="result-mihon"></p>
+                  <p class="res-line" id="result-best"></p>
+                  <p class="res-line tip" id="result-tip" hidden></p>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="action primary" id="result-again" data-s="result.again"></button>
+                <button type="button" class="action" id="result-run" data-s="result.toRun" hidden></button>
+                <button type="button" class="action ghost" id="result-title" data-s="result.toTitle"></button>
+                <button type="button" class="action ghost" id="result-share" data-s="result.share"></button>
+              </div>
+              <div class="share-row" id="share-row" hidden>
+                <button type="button" class="share-btn" id="btn-share-x" data-aria="result.shareX">
+                  <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false">
+                    <rect width="40" height="40" rx="9" fill="#000"/>
+                    <path fill="#fff" d="M21.62 17.86 30.11 8h-2.01l-7.37 8.52L14.84 8H8.5l8.9 12.68L8.5 32h2.01l7.79-9.01L25.16 32h6.34L21.62 17.86Zm-2.76 3.19-.9-1.26-7.17-10.02h3.08l5.79 8.09.9 1.26 7.54 10.52h-3.08l-6.16-8.59Z"/>
+                  </svg>
+                </button>
+                <button type="button" class="share-btn" id="btn-share-line" data-aria="result.shareLine">
+                  <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">
+                    <rect width="24" height="24" rx="5.4" fill="#06C755"/>
+                    <g transform="translate(1.8 1.8) scale(0.85)">
+                      <path fill="#fff" fill-rule="evenodd" d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                    </g>
+                  </svg>
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <section class="portrait" id="screen-portrait" hidden>
+          <h1 data-s="portrait.heading"></h1>
+          <p data-s="portrait.body"></p>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="./play.mjs"></script>
+  </body>
+</html>
